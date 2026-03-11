@@ -1,0 +1,191 @@
+### Echo 后端 API 测试文件
+### 使用 VS Code 的 REST Client 插件可以直接测试
+
+@baseUrl = http://localhost:3000
+@token = your_token_here
+
+### ====== 健康检查 ======
+
+### 健康检查
+GET {{baseUrl}}/health
+
+### ====== 用户相关 ======
+
+### 用户登录
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "code": "test_code_123"
+}
+
+### 获取用户信息（需要先登录获取token）
+GET {{baseUrl}}/api/user/info
+Authorization: Bearer {{token}}
+
+### 更新用户信息
+PUT {{baseUrl}}/api/user/info
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nickname": "测试用户",
+  "gender": 1
+}
+
+### 绑定手机号
+POST {{baseUrl}}/api/user/bind-phone
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "phone": "13800138000"
+}
+
+### ====== 场馆相关 ======
+
+### 获取场馆列表
+GET {{baseUrl}}/api/venue/list
+
+### 获取场馆详情
+GET {{baseUrl}}/api/venue/detail?id=1
+
+### 获取区域列表
+GET {{baseUrl}}/api/venue/areas?venueId=1
+
+### 获取可用座位
+GET {{baseUrl}}/api/venue/seats?venueId=1&startTime=2025-11-01 10:00:00&endTime=2025-11-01 12:00:00
+
+### ====== 座位相关 ======
+
+### 获取区域列表
+GET {{baseUrl}}/api/seat/area/list?venueId=1
+
+### 获取座位列表（所有座位）
+GET {{baseUrl}}/api/seat/list?venueId=1
+
+### 获取座位列表（指定区域）
+GET {{baseUrl}}/api/seat/list?venueId=1&areaId=1
+
+### 获取座位列表（检查时间段可用性）
+GET {{baseUrl}}/api/seat/list?venueId=1&startTime=2025-11-02 10:00:00&endTime=2025-11-02 12:00:00
+
+### 查询可用座位
+GET {{baseUrl}}/api/seat/available?venueId=1&startTime=2025-11-02 10:00:00&endTime=2025-11-02 12:00:00
+
+### 查询可用座位（指定区域）
+GET {{baseUrl}}/api/seat/available?venueId=1&areaId=1&startTime=2025-11-02 10:00:00&endTime=2025-11-02 12:00:00
+
+### 检查座位可用性
+GET {{baseUrl}}/api/seat/check?seatId=1&startTime=2025-11-02 10:00:00&endTime=2025-11-02 12:00:00
+
+### 获取座位布局
+GET {{baseUrl}}/api/seat/layout?venueId=1
+
+### 获取座位布局（指定区域）
+GET {{baseUrl}}/api/seat/layout?venueId=1&areaId=1
+
+### 获取座位详情
+GET {{baseUrl}}/api/seat/detail?seatId=1
+
+### ====== 订单相关 ======
+
+### 创建订单
+POST {{baseUrl}}/api/order/create
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "venueId": 1,
+  "areaId": 1,
+  "seatId": 1,
+  "bookingType": "online",
+  "startTime": "2025-11-02 10:00:00",
+  "endTime": "2025-11-02 12:00:00",
+  "paymentMethod": "wechat"
+}
+
+### 获取订单列表
+GET {{baseUrl}}/api/order/list
+Authorization: Bearer {{token}}
+
+### 获取订单列表（按状态筛选）
+GET {{baseUrl}}/api/order/list?status=unpaid
+Authorization: Bearer {{token}}
+
+### 获取订单详情
+GET {{baseUrl}}/api/order/detail?orderId=1
+Authorization: Bearer {{token}}
+
+### 支付订单
+POST {{baseUrl}}/api/order/pay
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "orderId": 1
+}
+
+### 取消订单
+POST {{baseUrl}}/api/order/cancel
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "orderId": 1
+}
+
+### ====== 会员卡相关 ======
+
+### 获取卡片列表（全部）
+GET {{baseUrl}}/api/card/list
+
+### 获取卡片列表（按类型筛选 - 次卡）
+GET {{baseUrl}}/api/card/list?type=times
+
+### 获取卡片列表（按区域筛选 - Light区）
+GET {{baseUrl}}/api/card/list?category=1
+
+### 获取卡片列表（类型+区域）
+GET {{baseUrl}}/api/card/list?type=times&category=1
+
+### 购买卡片
+POST {{baseUrl}}/api/card/buy
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cardId": 1
+}
+
+### 获取我的会员卡
+GET {{baseUrl}}/api/card/my
+Authorization: Bearer {{token}}
+
+### 使用会员卡（次卡）
+POST {{baseUrl}}/api/card/use
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cardId": 1
+}
+
+### 使用会员卡（小时卡）
+POST {{baseUrl}}/api/card/use
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cardId": 2,
+  "hours": 2
+}
+
+### ====== 公告相关 ======
+
+### 获取公告列表
+GET {{baseUrl}}/api/announcement/list
+
+### 获取公告详情
+GET {{baseUrl}}/api/announcement/detail?id=1
+

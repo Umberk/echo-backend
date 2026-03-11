@@ -1,0 +1,135 @@
+### Echo 自习室 - 优惠券系统 API 测试
+### 请先获取token（从用户登录接口）
+
+@baseUrl = http://localhost:3000
+@token = 你的token
+
+### ==================== 1. 获取优惠券列表 ====================
+### 获取所有可领取的优惠券
+GET {{baseUrl}}/api/coupon/list
+Authorization: {{token}}
+
+### ==================== 2. 领取优惠券 ====================
+### 领取优惠券（couponId从上一步获取）
+POST {{baseUrl}}/api/coupon/receive
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "couponId": 1
+}
+
+### ==================== 3. 获取我的优惠券 ====================
+### 获取所有我的优惠券
+GET {{baseUrl}}/api/coupon/my
+Authorization: {{token}}
+
+### 获取未使用的优惠券
+GET {{baseUrl}}/api/coupon/my?status=unused
+Authorization: {{token}}
+
+### 获取已使用的优惠券
+GET {{baseUrl}}/api/coupon/my?status=used
+Authorization: {{token}}
+
+### 获取已过期的优惠券
+GET {{baseUrl}}/api/coupon/my?status=expired
+Authorization: {{token}}
+
+### ==================== 4. 获取可用优惠券（下单时）====================
+### 获取订单金额为50元时可用的优惠券
+GET {{baseUrl}}/api/coupon/available?amount=50
+Authorization: {{token}}
+
+### 获取订单金额为20元时可用的优惠券
+GET {{baseUrl}}/api/coupon/available?amount=20
+Authorization: {{token}}
+
+### ==================== 5. 获取优惠券详情 ====================
+### 获取优惠券详情（替换为实际的优惠券ID）
+GET {{baseUrl}}/api/coupon/detail/1
+Authorization: {{token}}
+
+### ==================== 6. 使用优惠券创建订单 ====================
+### 创建订单并使用优惠券
+POST {{baseUrl}}/api/order/create
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "venueId": 1,
+  "areaId": 1,
+  "seatId": 1,
+  "bookingType": "online",
+  "startTime": "2025-11-03 14:00:00",
+  "endTime": "2025-11-03 16:00:00",
+  "paymentMethod": "wechat",
+  "userCouponId": 1
+}
+
+### ==================== 测试场景 ====================
+
+### 场景1：领取立减券
+# 1. 先获取优惠券列表（找到"满50减15券"）
+# 2. 领取该优惠券（POST /api/coupon/receive）
+# 3. 查看我的优惠券（GET /api/coupon/my?status=unused）
+
+### 场景2：使用立减券
+# 1. 预约2小时座位（订单金额12元，Light区）
+# 2. 尝试使用"满50减15券" → 应该失败（金额不满足）
+# 3. 预约9小时座位（订单金额54元）
+# 4. 使用"满50减15券" → 应该成功（最终39元）
+
+### 场景3：使用折扣券
+# 1. 领取"全场8.5折券"
+# 2. 预约10小时座位（订单金额60元）
+# 3. 使用8.5折券 → 最终51元（60 × 0.85）
+
+### 场景4：使用免费时长券
+# 1. 领取"免费2小时券"
+# 2. 预约2小时座位（订单金额12元）
+# 3. 使用免费2小时券 → 最终0元（完全抵扣）
+# 4. 预约4小时座位（订单金额24元）
+# 5. 使用免费2小时券 → 最终12元（抵扣2小时的费用）
+
+### 场景5：重复领取测试
+# 1. 领取某个优惠券
+# 2. 再次领取同一优惠券 → 应该提示"您已领取过该优惠券"
+
+### 场景6：库存不足测试
+# 1. 查看优惠券剩余库存
+# 2. 如果库存为0 → 应该无法领取
+
+### 场景7：过期优惠券测试
+# 1. 查看我的优惠券
+# 2. 系统应该自动将过期的优惠券标记为"expired"
+# 3. 过期的优惠券无法使用
+
+### ==================== 验证要点 ====================
+# 
+# ✅ 防重复领取：同一优惠券只能领一次
+# ✅ 库存管理：库存为0时无法领取
+# ✅ 最低消费验证：订单金额需满足券的最低消费
+# ✅ 过期检查：过期优惠券无法使用
+# ✅ 优惠计算正确：
+#    - 立减券：订单金额 - 优惠金额
+#    - 折扣券：订单金额 × 折扣比例
+#    - 时长券：抵扣相应时长的费用
+# ✅ 状态更新：使用后标记为"used"
+# ✅ 订单关联：记录使用的订单ID
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
